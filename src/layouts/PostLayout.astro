@@ -1,11 +1,11 @@
 ---
-import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import BeforeAfterSlider from '../components/BeforeAfterSlider.astro';
+import LightYears from '../components/LightYears.astro';
 import StageGallery from '../components/StageGallery.astro';
-import MetadataTable from '../components/MetadataTable.astro';
-import { TAG_LABELS } from '../consts';
+import Story from '../components/Story.astro';
+import { day, postHref, published, skyFor } from '../lib/sky';
 
 interface Props {
   post: CollectionEntry<'posts'>;
@@ -13,88 +13,62 @@ interface Props {
 
 const { post } = Astro.props;
 const { data } = post;
-
-const dateFmt = (d: Date) =>
-  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const sky = skyFor(post.id);
+const all = published(await getCollection('posts'));
+const next = all.length > 1 ? all[(all.findIndex((p) => p.id === post.id) + 1) % all.length] : undefined;
+const list = (v: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(v);
 ---
 
-<BaseLayout
-  title={data.title}
-  description={data.description}
-  ogImage={data.afterImage.src}
->
-  <article class="max-w-5xl mx-auto px-6 py-10">
-    <header class="mb-8">
-      <div class="flex flex-wrap gap-2 text-xs uppercase tracking-wider text-[var(--color-text-dim)] mb-3">
-        {data.tags.map((tag) => <span>{TAG_LABELS[tag]}</span>)}
-      </div>
-      <h1 class="font-serif text-4xl md:text-5xl leading-tight mb-3">{data.title}</h1>
-      <p class="text-[var(--color-text-muted)] text-sm">
-        Captured {dateFmt(data.capturedAt)} · Published {dateFmt(data.publishedAt)}
-      </p>
+<BaseLayout title={data.title} description={data.description} ogImage={data.afterImage.src} ink={data.ink}>
+  <article>
+    <header class="top">
+      <h1 class="big xl">{data.title}</h1>
+      <p class="lede">{data.description}</p>
     </header>
 
-    <div class="mb-10">
-      <BeforeAfterSlider
-        before={data.beforeImage}
-        after={data.afterImage}
-        beforeLabel="Original"
-        afterLabel="Processed"
-      />
-      <p class="text-xs text-[var(--color-text-dim)] mt-3 font-mono">
-        drag the slider — left: original phone JPG · right: processed in
-        {data.processingSoftware.join(', ') || 'post'}
-      </p>
+    {data.story ? <Story post={post} /> : (
+      <div class="wide"><BeforeAfterSlider before={data.beforeImage} after={data.afterImage} beforeLabel="Before" afterLabel="After" /></div>
+    )}
+
+    <div class="body">
+      <div class="prose"><slot /></div>
+      <aside>
+        <p><strong>{data.target}</strong></p>
+        <p>{day(data.capturedAt)}{data.location && `, ${data.location}`}{data.direction && `. ${data.direction}`}{data.bortle && `. Bortle ${data.bortle}`}</p>
+        <p>{data.camera}. {data.exposure}{data.frames > 1 && `, ${data.frames} frames`}.</p>
+        {data.processingSoftware.length > 0 && <p>Processed with {list(data.processingSoftware)}. {data.processingNotes}</p>}
+        <p class="files">
+          <a href={data.afterImage.src}>Open the photo full size</a>
+          <a href={data.beforeImage.src} download>Download the original</a>
+        </p>
+      </aside>
     </div>
 
-    {
-      data.stages && data.stages.length > 0 && (
-        <section class="mb-12">
-          <h2 class="font-serif text-xl mb-4 text-[var(--color-text-muted)]">
-            Processing stages
-          </h2>
-          <StageGallery stages={data.stages} />
-        </section>
-      )
-    }
-
-    <section class="prose-astro mb-12">
-      <slot />
-    </section>
-
-    <section class="mb-10">
-      <h2 class="font-serif text-xl mb-4 text-[var(--color-text-muted)]">Metadata</h2>
-      <MetadataTable post={post} />
-    </section>
-
-    <section class="mb-10">
-      <h2 class="font-serif text-xl mb-4 text-[var(--color-text-muted)]">Downloads</h2>
-      <ul class="text-sm font-mono space-y-2">
-        <li>
-          <a
-            href={data.beforeImage.src}
-            download
-            class="text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
-          >
-            ↓ original (phone JPG)
-          </a>
-          <span class="text-[var(--color-text-dim)] ml-2">
-            {data.beforeImage.width}×{data.beforeImage.height}
-          </span>
-        </li>
-        <li>
-          <a
-            href={data.afterImage.src}
-            download
-            class="text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
-          >
-            ↓ processed
-          </a>
-          <span class="text-[var(--color-text-dim)] ml-2">
-            {data.afterImage.width}×{data.afterImage.height}
-          </span>
-        </li>
-      </ul>
-    </section>
+    {data.stages && data.stages.length > 0 && <div class="wide pad"><StageGallery stages={data.stages} /></div>}
+    {sky && <LightYears sky={sky} taken={data.capturedAt} />}
   </article>
+
+  {next && (
+    <a class="next" href={postHref(next)} data-ink={next.data.ink}>
+      <span>Next photo</span>
+      <span class="big lg">{next.data.title}</span>
+    </a>
+  )}
 </BaseLayout>
+
+<style>
+  .top { min-height: 78svh; display: grid; align-content: end; gap: clamp(1.2rem, 3.5vh, 2.2rem); padding: 8rem var(--edge) clamp(2.5rem, 7vh, 5rem); }
+  .top h1 { max-width: 11ch; }
+  .wide { padding-inline: var(--edge); }
+  .pad { padding-block: 0 5rem; }
+  .body { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 3rem clamp(2rem, 7vw, 8rem); padding: clamp(4rem, 12vh, 8rem) var(--edge); }
+  aside { align-self: start; display: grid; gap: 0.8rem; padding-top: 1rem; border-top: 3px solid var(--ink); max-width: 26rem; line-height: 1.45; }
+  strong { font: 400 1.35rem/1.15 var(--display); }
+  .files { display: grid; justify-items: start; gap: 0.3rem; margin-top: 0.6rem; font-weight: 650; }
+  .files a { text-decoration: underline; }
+  .next { display: grid; gap: 0.8rem; padding: clamp(3rem, 11vh, 7rem) var(--edge); text-decoration: none; }
+  .next .big { max-width: 14ch; text-decoration: underline transparent 0.06em; text-underline-offset: 0.1em; transition: text-decoration-color 0.2s ease-out; }
+  @media (hover: hover) { .next:hover .big { text-decoration-color: currentColor; } }
+  .next:focus-visible { outline-offset: -8px; }
+  @media (max-width: 860px) { .body { grid-template-columns: minmax(0, 1fr); } .top { min-height: 60svh; } }
+</style>

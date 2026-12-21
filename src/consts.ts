@@ -12,10 +12,13 @@ export const SITE = {
 
 // Navigation links shown in the header.
 export const NAV: readonly { href: string; label: string }[] = [
-  { href: '/', label: 'Home' },
-  { href: '/archive/', label: 'Archive' },
+  { href: '/archive/', label: 'Sky map' },
   { href: '/about/', label: 'About' },
 ];
+
+// Page colors. Pick the one opposite the photo's main color: blue sky on orange, orange cloud on blue.
+export const INKS = { orange: '#ff7a2f', yellow: '#ffc53d', lilac: '#b7a4ff', blue: '#2440e0', night: '#0d1238' } as const;
+export type Ink = keyof typeof INKS;
 
 // Closed tag taxonomy. Add a new entry here when you shoot a new category.
 // The content schema validates frontmatter tags against this list,

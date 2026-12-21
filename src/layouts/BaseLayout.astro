@@ -2,30 +2,27 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE } from '../consts';
+import { SITE, INKS, type Ink } from '../consts';
 
 interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
+  ink?: Ink; // the page color; see src/styles/global.css
 }
 
-const { title, description, ogImage } = Astro.props;
-const fullTitle = title ? `${title} — ${SITE.title}` : SITE.title;
+const { title, description, ogImage, ink = 'orange' } = Astro.props;
+const fullTitle = title ? `${title} — ${SITE.title}` : `${SITE.title}, ${SITE.subtitle}`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ink={ink}>
   <head>
-    <BaseHead
-      title={fullTitle}
-      description={description ?? SITE.description}
-      ogImage={ogImage}
-    />
+    <BaseHead title={fullTitle} description={description ?? SITE.description} ogImage={ogImage} color={INKS[ink]} />
   </head>
-  <body class="min-h-screen flex flex-col">
+  <body>
     <Header />
-    <main class="flex-1">
+    <main>
       <slot />
     </main>
     <Footer />

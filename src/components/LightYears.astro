@@ -1,0 +1,30 @@
+---
+// Stars from the photo, listed by when their light set out.
+import { lightLeft, starColor, type Sky } from '../lib/sky';
+
+interface Props { sky: Sky; taken: Date }
+const { sky, taken } = Astro.props;
+// Only stars close enough for the date to mean something, brightest eight, newest light first.
+const list = sky.stars.filter((s) => s.ly && s.ly < 550).slice(0, 8).sort((a, b) => a.ly! - b.ly!);
+---
+
+{list.length > 3 && (
+  <section class="light" data-ink="night">
+    <h2 class="big lg">Every star here is from a different year.</h2>
+    <p class="lede">Light takes time to cross space. This is when it left each star to reach the phone.</p>
+    <ol>
+      {list.map((s) => (
+        <li><i style={`background:${starColor(s.ci)}`}></i><span class="big">{lightLeft(s.ly, taken)}</span><span>{s.n}</span></li>
+      ))}
+    </ol>
+  </section>
+)}
+
+<style>
+  .light { padding: clamp(4rem, 14vh, 9rem) var(--edge); display: grid; gap: 1.5rem; }
+  h2 { max-width: 14ch; }
+  ol { margin-top: clamp(1.5rem, 5vh, 3rem); }
+  li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid rgb(255 233 207 / 0.25); }
+  li .big { font-size: clamp(1.5rem, 4vw, 3.2rem); }
+  i { width: 1.25rem; height: 1.25rem; border-radius: 50%; }
+</style>

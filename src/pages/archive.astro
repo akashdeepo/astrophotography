@@ -1,38 +1,25 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostCard from '../components/PostCard.astro';
+import Plate from '../components/Plate.astro';
+import SkyMap from '../components/SkyMap.astro';
 import TagFilter from '../components/TagFilter.astro';
+import { published } from '../lib/sky';
 
-const allPosts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.capturedAt.valueOf() - a.data.capturedAt.valueOf()
-);
-
-// Only show filter buttons for tags that actually have posts.
-const availableTags = Array.from(new Set(allPosts.flatMap((p) => p.data.tags)));
+const posts = published(await getCollection('posts'));
+const availableTags = Array.from(new Set(posts.flatMap((p) => p.data.tags)));
 ---
 
-<BaseLayout
-  title="Archive"
-  description="Chronological list of all astrophotography posts, filterable by target type."
->
-  <section class="max-w-5xl mx-auto px-6 py-10">
-    <header class="mb-10">
-      <h1 class="font-serif text-4xl mb-3">Archive</h1>
-      <p class="text-[var(--color-text-muted)] mb-6 max-w-xl">
-        Every session, newest first. Filter by type below.
-      </p>
-      <TagFilter availableTags={availableTags} />
-    </header>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-      {allPosts.map((p) => <PostCard post={p} />)}
-    </div>
-
-    {
-      allPosts.length === 0 && (
-        <p class="text-[var(--color-text-dim)] italic">No posts yet.</p>
-      )
-    }
+<BaseLayout title="Sky map" description="Every photo, on a map of the whole sky." ink="night">
+  <section class="map">
+    <h1 class="big lg">The sky so far</h1>
+    <SkyMap />
+    <TagFilter availableTags={availableTags} />
   </section>
+  {posts.map((p, i) => <Plate post={p} flip={i % 2 === 1} />)}
+  {posts.length === 0 && <p class="map">No photos yet.</p>}
 </BaseLayout>
+
+<style>
+  .map { padding: 7rem var(--edge) 3.5rem; display: grid; gap: 2.5rem; }
+</style>

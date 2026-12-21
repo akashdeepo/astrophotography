@@ -35,12 +35,12 @@ const { before, after, beforeLabel = 'Before', afterLabel = 'After' } = Astro.pr
     />
   </img-comparison-slider>
   <span
-    class="absolute top-2 left-2 text-[10px] uppercase tracking-widest font-mono bg-black/70 text-white px-2 py-1 pointer-events-none"
+    class="absolute top-2 left-2 font-semibold bg-black/70 text-white px-3 py-1 pointer-events-none"
   >
     {beforeLabel}
   </span>
   <span
-    class="absolute top-2 right-2 text-[10px] uppercase tracking-widest font-mono bg-black/70 text-white px-2 py-1 pointer-events-none"
+    class="absolute top-2 right-2 font-semibold bg-black/70 text-white px-3 py-1 pointer-events-none"
   >
     {afterLabel}
   </span>
@@ -49,3 +49,8 @@ const { before, after, beforeLabel = 'Before', afterLabel = 'After' } = Astro.pr
 <script>
   import 'img-comparison-slider';
 </script>
+
+<style is:global>
+  img-comparison-slider { --divider-color: #ff7a2f; --divider-width: 3px; --default-handle-color: #ff7a2f; width: 100%; }
+  img-comparison-slider img { display: block; width: 100%; height: auto; }
+</style>

@@ -2,7 +2,7 @@
 // `getCollection('posts')` anywhere in the codebase.
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { TAGS } from './consts';
+import { INKS, TAGS, type Ink } from './consts';
 
 const posts = defineCollection({
   // Each post is a folder under src/content/posts/ containing index.md +
@@ -35,6 +35,14 @@ const posts = defineCollection({
           })
         )
         .optional(),
+
+      // --- Page design (all optional) ---
+      ink: z.enum(Object.keys(INKS) as [Ink, ...Ink[]]).default('orange'), // page color, opposite the photo's
+      // Scroll story: same-sized pictures from original to finished. `labels` draws the constellations.
+      story: z.array(z.object({ image: image(), text: z.string(), labels: z.boolean().default(false) })).optional(),
+      find: z.string().optional(), // name of a planet in sky.json; turns the homepage entry into a search game
+      findFact: z.string().optional(), // shown once it is found
+      mapLabel: z.string().optional(), // short name on the sky map
 
       // --- Capture metadata ---
       location: z.string().optional(),

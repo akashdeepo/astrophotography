@@ -1,19 +1,35 @@
 ---
+import { getCollection } from 'astro:content';
 import { SITE } from '../consts';
+import { published, skyFor } from '../lib/sky';
+
 const year = new Date().getFullYear();
+// Every stripe is the color measured for one star in the photos, from coolest to hottest.
+const heat = (c: string) => parseInt(c.slice(0, 2), 16) - parseInt(c.slice(4), 16);
+const colors = published(await getCollection('posts')).flatMap((p) => skyFor(p.id)?.colors ?? [])
+  .filter((c) => parseInt(c.slice(2, 4), 16) + 8 >= Math.min(parseInt(c.slice(0, 2), 16), parseInt(c.slice(4), 16))) // pink is lens fringing, not a star color
+  .sort((a, b) => heat(b) - heat(a));
+const step = 1000 / Math.max(1, colors.length);
 ---
 
-<footer class="border-t border-[var(--color-border)] mt-24">
-  <div
-    class="max-w-5xl mx-auto px-6 py-8 flex items-center justify-between text-sm text-[var(--color-text-dim)] flex-wrap gap-4"
-  >
-    <span>© {year} {SITE.author}</span>
-    <a
-      href={SITE.github}
-      class="hover:text-[var(--color-text)] transition-colors"
-      rel="noopener"
-    >
-      source on github
-    </a>
+<footer data-ink="night">
+  {colors.length > 0 && (
+    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+      {colors.map((c, i) => <rect x={(i * step).toFixed(2)} width={(step + 0.4).toFixed(2)} height="100" fill={`#${c}`} />)}
+    </svg>
+  )}
+  <div class="foot">
+    <p class="big md">Stars come in orange and blue, and every shade between.</p>
+    <p class="note">Each stripe above is the color of one star, measured from these photos and sorted from coolest to hottest.</p>
+    <p class="note end">© {year} {SITE.author}. <a href={SITE.github} rel="noopener">Source on GitHub</a></p>
   </div>
 </footer>
+
+<style>
+  svg { display: block; width: 100%; height: clamp(5rem, 16vh, 10rem); }
+  .foot { display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 1.5rem clamp(1.5rem, 5vw, 5rem); align-items: end; padding: clamp(2.5rem, 8vh, 5rem) var(--edge) 2.5rem; }
+  .big { max-width: 16ch; }
+  .note { max-width: 36ch; }
+  .note a { text-decoration: underline; }
+  @media (max-width: 860px) { .foot { grid-template-columns: 1fr; } }
+</style>

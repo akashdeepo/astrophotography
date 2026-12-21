@@ -16,5 +16,6 @@ export default defineConfig({
   },
   image: {
     // Keeps built image URLs clean and hashed; originals are preserved.
+    service: { entrypoint: './src/imageService.ts' },
   },
 });

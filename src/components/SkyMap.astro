@@ -1,0 +1,58 @@
+---
+// The whole sky, with every photo's patch cut out of it. Star positions: HYG database; lines: d3-celestial.
+import { getCollection } from 'astro:content';
+import allsky from '../data/allsky.json';
+import { postHref, project, published, skyFor } from '../lib/sky';
+
+const patches = published(await getCollection('posts')).flatMap((p) => {
+  const foot = skyFor(p.id)?.footprint;
+  if (!foot) return [];
+  const pts = foot.map(([ra, dec]) => project(ra, dec));
+  const mid = [0, 1].map((i) => pts.reduce((s, q) => s + q[i], 0) / pts.length);
+  return [{ title: p.data.title, short: p.data.mapLabel ?? p.data.target, href: postHref(p), ink: p.data.ink, d: `M${pts.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L')}Z`, mid }];
+});
+const lines = allsky.lines.map((run) => {
+  let last: number[] | null = null;
+  return run.map(([ra, dec]) => {
+    const q = project(ra, dec);
+    const jump = !last || Math.hypot(q[0] - last[0], q[1] - last[1]) > 200; // do not draw across the map's edge
+    last = q;
+    return `${jump ? 'M' : 'L'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+  }).join('');
+}).join('');
+---
+
+<div class="scroll" data-map>
+<svg class="map" viewBox="0 0 1000 500" role="group" aria-label="Map of the whole sky showing where each photo was taken">
+  <ellipse cx="500" cy="250" rx="499" ry="249" class="edge" />
+  <path d={lines} class="lines" />
+  {allsky.stars.map(([ra, dec, m]) => { const [x, y] = project(ra, dec); return <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r={Math.max(0.5, 2.6 - m * 0.5).toFixed(1)} />; })}
+  {patches.map((p) => (
+    <a href={p.href} aria-label={p.title} data-ink={p.ink}>
+      <path d={p.d} class="patch" />
+      <text x={p.mid[0]} y={p.mid[1]}>{p.short}</text>
+    </a>
+  ))}
+</svg>
+</div>
+
+<style>
+  .map { display: block; width: 100%; height: auto; overflow: visible; }
+  .edge { fill: none; stroke: currentColor; stroke-opacity: 0.35; }
+  .lines { fill: none; stroke: currentColor; stroke-opacity: 0.22; stroke-width: 0.7; }
+  circle { fill: currentColor; }
+  .patch { fill: var(--paper); fill-opacity: 0.9; stroke: var(--paper); stroke-width: 2; stroke-linejoin: round; transition: fill-opacity 0.16s ease-out; }
+  text { fill: var(--ink); font: 400 17px var(--display); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+  @media (hover: hover) { a:hover .patch { fill-opacity: 1; } }
+  a:focus-visible { outline: none; }
+  a:focus-visible .patch { stroke: var(--cream); stroke-width: 5; }
+  @media (max-width: 700px) {
+    .scroll { overflow-x: auto; margin-inline: calc(-1 * var(--edge)); scrollbar-width: none; }
+    .map { width: 172vw; }
+  }
+</style>
+
+<script>
+  // On phones the map is wider than the screen; start in the middle.
+  for (const m of document.querySelectorAll<HTMLElement>('[data-map]')) m.scrollLeft = (m.scrollWidth - m.clientWidth) / 2;
+</script>

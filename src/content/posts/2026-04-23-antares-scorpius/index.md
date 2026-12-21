@@ -1,35 +1,44 @@
 ---
-title: "Antares Rising Over Lubbock"
-description: "The heart of the Scorpion glows crimson above West Texas — a single 4-minute Pixel exposure, rescued from a light-polluted pre-dawn sky in Siril."
+title: "The Star I Got Wrong"
+description: "In April I posted this as Antares, the red heart of Scorpius. It's a different star, in a different part of the sky."
 capturedAt: 2026-04-23
 publishedAt: 2026-04-23
-target: "Antares (α Scorpii)"
-tags: ["milky-way", "wide-field", "constellation"]
+target: "Arcturus and Spica"
+tags: ["wide-field", "constellation"]
 beforeImage: "./before.jpg"
 afterImage: "./after.jpg"
 location: "Lubbock, Texas"
-direction: "Low southern sky, pre-dawn"
 camera: "Google Pixel 9 Pro XL, Night Mode"
 exposure: "Single 4-minute exposure"
 frames: 1
-processingSoftware: ["Siril"]
-processingNotes: "Background gradient removal, histogram stretch, saturation boost"
-featured: true
+processingSoftware: ["Deep Field Editor", "Python"]
+processingNotes: "Made from the phone JPG. The blue sky and the glow around the stars are artistic choices. The cloud's orange is boosted."
+ink: blue
+mapLabel: "Arcturus"
+story:
+  - image: "./before.jpg"
+    text: "I saw one orange star and decided it was Antares."
+  - image: "./clean.jpg"
+    text: "Without the grey, there are enough stars here to check."
+  - image: "./after.jpg"
+    text: "The orange band is a cloud, lit from below by the town."
+  - image: "./after.jpg"
+    text: "The pattern matches Virgo and Boötes. That star is Arcturus."
+    labels: true
 ---
 
-The red supergiant Antares — alpha Scorpii, the heart of the Scorpion — glows
-distinctly crimson in this wide-field view, captured from Lubbock, Texas in the
-pre-dawn hours of April 23, 2026. Located some 550 light-years away, Antares is
-one of the largest stars visible to the naked eye, with a diameter that would
-extend past the orbit of Mars if placed in our own solar system.
+When I first posted this photo, I called it "Antares Rising Over Lubbock" and
+wrote a few confident paragraphs about the heart of the Scorpion. The star was
+orange, it was bright, and I wanted it to be Antares.
 
-Its cool ~3,600 K surface temperature gives it the ruddy hue that earned it a
-name meaning *"rival of Ares,"* the Greek god of war, for ancient sky-watchers
-who often confused it with the planet Mars. Drifting across the foreground, a
-band of thin cloud catches the warm glow of distant ground lights, framing the
-stars of Scorpius rising low in the southern sky.
+Then I started building an editor that works out which part of the sky a photo
+shows. It matched more than six hundred stars in this one, and none of them were
+in Scorpius. Antares was well outside the frame.
 
-The image was captured with a Google Pixel phone in a single four-minute Night
-Mode exposure and processed in Siril — background gradient removed, histogram
-stretched, and color saturation enhanced to reveal the true stellar hues
-recorded by the sensor.
+The orange star is **Arcturus**, the brightest star in the northern half of the
+sky. It's an orange giant about 37 light-years away. The blue-white star near the
+bottom is Spica. There's an old way to find them both: follow the curve of the Big
+Dipper's handle to Arcturus, then keep going to Spica.
+
+I've left this post up with the right name on it, because getting it wrong is how
+I ended up learning this part of the sky.

@@ -1,68 +1,60 @@
 @import "tailwindcss";
-@import url("https://rsms.me/inter/inter.css");
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,wght@0,400;0,500;1,400&display=swap");
 
-/* Theme — Tailwind v4 inline theme block. Edit colors/fonts here. */
-@theme {
-  --color-bg: #0a0a0a;
-  --color-bg-elevated: #141414;
-  --color-border: #262626;
-  --color-text: #e8e8e8;
-  --color-text-muted: #9a9a9a;
-  --color-text-dim: #6a6a6a;
-  --color-accent: #7fb3d5;       /* cool blue — links, hovers */
-  --color-accent-hover: #a7cce4;
-
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
-}
+/* The idea: stars run from orange to blue, which are opposite colors. Every page is painted in the
+   opposite color of its photo, so the photo jumps off it. A post picks its ink in frontmatter. */
+[data-ink] { background: var(--paper); color: var(--ink); }
+[data-ink="orange"] { --paper: #ff7a2f; --ink: #0d1238; }
+[data-ink="yellow"] { --paper: #ffc53d; --ink: #25104f; }
+[data-ink="lilac"] { --paper: #b7a4ff; --ink: #25104f; }
+[data-ink="blue"] { --paper: #2440e0; --ink: #ffefd9; }
+[data-ink="night"] { --paper: #0d1238; --ink: #ffe9cf; }
 
 :root {
-  color-scheme: dark;
+  --cream: #ffefd9;
+  --orange: #ff7a2f;
+  --night: #0d1238;
+  --display: "Caprasimo", "Cooper Black", Georgia, serif;
+  --text: "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
+  --edge: clamp(1.25rem, 4vw, 4rem);
 }
 
-html, body {
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-}
+@view-transition { navigation: auto; }
 
-/* Long-form post body — serif for the APOD-style writeup */
-.prose-astro {
-  font-family: var(--font-serif);
-  font-size: 1.0625rem;
-  line-height: 1.7;
-  color: var(--color-text);
-  max-width: 65ch;
-}
-.prose-astro p { margin: 1em 0; }
-.prose-astro a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
-.prose-astro a:hover { color: var(--color-accent-hover); }
-.prose-astro em { font-style: italic; }
-.prose-astro strong { font-weight: 600; }
+html { font-family: var(--text); font-size: 106.25%; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+body { min-height: 100svh; overflow-x: clip; }
+::selection { background: var(--ink, #0d1238); color: var(--paper, #ff7a2f); }
 
-/* img-comparison-slider theming — component ships its own base CSS, we just skin it */
-img-comparison-slider {
-  --divider-color: var(--color-accent);
-  --divider-width: 2px;
-  --default-handle-opacity: 0.9;
-  --default-handle-color: var(--color-accent);
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: #000;
-  border: 1px solid var(--color-border);
-}
-img-comparison-slider img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
+.big { font-family: var(--display); font-weight: 400; line-height: 0.96; letter-spacing: -0.015em; text-wrap: balance; }
+.xl { font-size: clamp(2.9rem, 7.7vw, 8.5rem); }
+.lg { font-size: clamp(2.4rem, 5.6vw, 5.5rem); }
+.md { font-size: clamp(1.7rem, 3vw, 2.6rem); line-height: 1.08; }
+.lede { font-weight: 500; font-size: clamp(1.15rem, 1.6vw, 1.45rem); line-height: 1.42; max-width: 34ch; text-wrap: pretty; }
 
-/* Subtle focus ring for keyboard nav */
-*:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+a { text-underline-offset: 0.18em; text-decoration-thickness: 2px; }
+.go {
+  display: inline-block; padding: 0.7em 1.25em; border-radius: 99px; border: 2px solid var(--ink);
+  background: var(--ink); color: var(--paper); font-weight: 650; cursor: pointer; transition: background-color 0.16s ease-out, color 0.16s ease-out;
+}
+.go.quiet { background: transparent; color: var(--ink); }
+@media (hover: hover) {
+  .go:hover { background: transparent; color: var(--ink); }
+  .go.quiet:hover { background: var(--ink); color: var(--paper); }
+}
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* Long text in a post */
+.prose { max-width: 40rem; font-size: 1.12rem; line-height: 1.62; }
+.prose > * + * { margin-top: 1.15em; }
+.prose a { text-decoration: underline; }
+.prose strong { font-weight: 700; }
+.prose em { font-style: italic; }
+.prose h2 { font-family: var(--display); font-size: 1.9rem; line-height: 1.1; margin-top: 2em; }
+.prose ul { list-style: disc; padding-left: 1.2em; }
+.prose ol { list-style: decimal; padding-left: 1.2em; }
+.prose li + li { margin-top: 0.4em; }
+.prose img { display: block; width: min(100vw - 2 * var(--edge), 62rem); max-width: none; margin-block: 2.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

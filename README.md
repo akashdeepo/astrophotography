@@ -39,11 +39,15 @@ Every post is one folder. Drop the folder, drop the images, write the markdown, 
 | `tags` | yes | Array; must be from the closed list in [src/consts.ts](src/consts.ts) |
 | `beforeImage` / `afterImage` | yes | Relative path like `"./before.jpg"` |
 | `thumbnail` | no | Falls back to `afterImage` |
+| `ink` | no | Page color: `orange`, `yellow`, `lilac`, `blue` or `night`. Pick the one opposite the photo's main color |
+| `story` | no | Scroll story: array of `{image, text, labels}`, same-sized pictures from original to finished |
+| `find` / `findFact` | no | Name of a planet in `sky.json`; turns the homepage entry into a search game |
+| `mapLabel` | no | Short name on the sky map |
 | `stages` | no | Array of `{image, caption}` |
 | `location`, `direction`, `bortle`, `processingNotes` | no | Optional capture/processing context |
 | `camera`, `exposure` | yes | |
 | `frames` | no | Defaults to `1` |
-| `processingSoftware` | no | Array, e.g. `["Siril"]` |
+| `processingSoftware` | no | Array, e.g. `["Deep Field Editor"]` |
 | `featured` | no | `true` pins as homepage hero; otherwise newest post is used |
 | `draft` | no | `true` hides from all listings |
 

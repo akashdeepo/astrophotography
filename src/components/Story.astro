@@ -1,0 +1,66 @@
+---
+// The photo holds still while you scroll, and changes from the original file to the finished picture.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import SkyOverlay from './SkyOverlay.astro';
+import { skyFor } from '../lib/sky';
+
+interface Props { post: CollectionEntry<'posts'> }
+const { post } = Astro.props;
+const steps = post.data.story ?? [];
+const sky = skyFor(post.id);
+---
+
+<section class="story" data-story>
+  <div class="view">
+    <div class="photo">
+      {steps.map((s, i) => (
+        <Image class={i === steps.length - 1 ? 'shot on' : 'shot'} src={s.image} alt={i === steps.length - 1 ? post.data.description : ''} widths={[800, 1400, 2000]} sizes="(max-width: 860px) 100vw, 66vw" loading={i === 0 ? 'eager' : 'lazy'} />
+      ))}
+      {sky && <div class="names"><SkyOverlay sky={sky} taken={post.data.capturedAt} /></div>}
+    </div>
+  </div>
+  <ol>
+    {steps.map((s, i) => <li data-labels={s.labels ? '' : undefined} data-step={i}><p class="big md">{s.text}</p></li>)}
+  </ol>
+</section>
+
+<style>
+  .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  ol { grid-row: 1; padding: 0 clamp(1.5rem, 3vw, 3rem) 0 var(--edge); }
+  li { min-height: 100svh; display: grid; align-content: center; }
+  .view { grid-column: 2; grid-row: 1; position: sticky; top: 0; height: 100svh; display: grid; align-items: center; }
+  .photo { position: relative; aspect-ratio: 4 / 3; max-height: 100svh; margin-left: auto; width: min(100%, 133.4svh); background: #070b1c; overflow: hidden; }
+  .photo :global(.shot) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s ease-out; }
+  .photo :global(.shot.on) { opacity: 1; }
+  .names { position: absolute; inset: 0; --draw: 1; --names: 1; }
+  :global(.js) .names { --draw: 0; --names: 0; }
+  :global(.js) .names.on { --draw: 1; --names: 1; }
+  .names :global(line) { transition: stroke-dashoffset 1.1s cubic-bezier(0.65, 0, 0.35, 1); }
+  .names :global(span), .names :global(b) { transition: opacity 0.5s ease-out 0.5s; }
+  @media (max-width: 860px) {
+    .story { display: block; }
+    .view { height: auto; z-index: 2; }
+    .photo { width: 100%; }
+    ol { padding: 0 var(--edge); }
+    li { min-height: 52svh; align-content: start; padding-top: 2rem; }
+    .names :global(.object) { font-size: 0; }
+    .names :global(.object i) { font-size: 0.68rem; }
+  }
+</style>
+
+<script>
+  for (const story of document.querySelectorAll<HTMLElement>('[data-story]')) {
+    const shots = [...story.querySelectorAll<HTMLElement>('.shot')];
+    const names = story.querySelector('.names');
+    const steps = [...story.querySelectorAll<HTMLElement>('[data-step]')];
+    const show = (li: HTMLElement) => {
+      const n = Number(li.dataset.step);
+      shots.forEach((s, i) => s.classList.toggle('on', i <= n)); // earlier shots stay underneath, so nothing flashes
+      names?.classList.toggle('on', 'labels' in li.dataset);
+    };
+    const mid = new IntersectionObserver((all) => { for (const e of all) if (e.isIntersecting) show(e.target as HTMLElement); }, { rootMargin: '-55% 0px -44% 0px' });
+    steps.forEach((s) => mid.observe(s));
+    if (steps[0]) show(steps[0]);
+  }
+</script>

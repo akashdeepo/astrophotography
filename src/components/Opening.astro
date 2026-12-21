@@ -1,0 +1,81 @@
+---
+// The homepage opener: a round window onto the sky that widens as you scroll, until you are inside the photo.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import SkyOverlay from './SkyOverlay.astro';
+import { postHref, skyFor } from '../lib/sky';
+import { SITE } from '../consts';
+
+interface Props { post: CollectionEntry<'posts'> }
+const { post } = Astro.props;
+const { data } = post;
+const sky = skyFor(post.id);
+---
+
+<section class="opening" data-ink={data.ink} data-opening>
+  <div class="stick">
+    <div class="words">
+      <h1 class="big xl">{data.title}</h1>
+      <p class="lede">Night skies shot on a phone by {SITE.author}, and what turned out to be in them.</p>
+    </div>
+    <div class="window">
+      <div class="photo">
+        <Image src={data.afterImage} alt={data.description} widths={[1000, 1600, 2200, 2880]} sizes="max(100vw, 134svh)" loading="eager" fetchpriority="high" />
+        {sky && <SkyOverlay sky={sky} taken={data.capturedAt} />}
+      </div>
+      <div class="inside">
+        <p class="big md">{sky?.count ? `${sky.count} stars in one phone photo.` : data.target}</p>
+        <a class="go" href={postHref(post)}>See how it was made</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .opening { height: 300svh; }
+  .stick { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .words h1 { font-size: clamp(2.9rem, 7vw, 8.5rem); }
+  .words { position: absolute; left: var(--edge); bottom: clamp(1.5rem, 5vh, 3.5rem); max-width: 58vw; display: grid; gap: clamp(1rem, 3vh, 2rem); }
+  .window { position: absolute; inset: 0; background: #070b1c; clip-path: circle(var(--r, min(41vmin, 24vw)) at 80vw 52svh); }
+  .photo { position: absolute; left: 50%; top: 50%; width: max(100vw, 133.4svh); aspect-ratio: 4 / 3; transform: translate(-50%, -50%); }
+  .photo :global(img) { width: 100%; height: 100%; display: block; }
+  .inside {
+    position: absolute; left: 0; bottom: 0; padding: clamp(1.4rem, 3.5vh, 2.2rem) clamp(1.4rem, 3vw, 2.6rem) clamp(1.4rem, 4vh, 2.6rem) var(--edge);
+    display: grid; gap: 1.2rem; justify-items: start; max-width: 25rem; background: var(--paper); opacity: var(--names, 1); visibility: var(--seen, visible);
+  }
+  :global(.js) .photo, :global(.js) .inside { --draw: var(--d, 0); --names: var(--n, 0); }
+  @media (max-width: 700px) {
+    .words { max-width: none; right: var(--edge); }
+    .window { clip-path: circle(var(--r, min(40vmin, 18.5svh)) at 68vw 29svh); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .opening, .stick { height: auto; position: relative; }
+    .words { position: static; max-width: none; padding: 7rem var(--edge) 2rem; }
+    .window { position: relative; clip-path: none; height: 90svh; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-opening]');
+  if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const box = root.querySelector<HTMLElement>('.stick')!;
+    const win = root.querySelector<HTMLElement>('.window')!;
+    const part = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+    let queued = false;
+    const draw = () => {
+      queued = false;
+      const p = part(scrollY - root.offsetTop, 0, root.offsetHeight - innerHeight);
+      const short = Math.min(innerWidth, innerHeight);
+      const small = innerWidth > 700 ? Math.min(short * 0.41, innerWidth * 0.24) : Math.min(short * 0.4, innerHeight * 0.185); // same as the CSS
+      const open = part(p, 0, 0.6) ** 1.8;
+      win.style.setProperty('--r', `${small + (Math.hypot(innerWidth, innerHeight) - small) * open}px`);
+      box.style.setProperty('--d', String(part(p, 0.5, 0.85)));
+      box.style.setProperty('--n', String(part(p, 0.68, 0.88)));
+      box.style.setProperty('--seen', p > 0.68 ? 'visible' : 'hidden');
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    draw();
+  }
+</script>

@@ -1,0 +1,80 @@
+---
+// A small game on the homepage for posts with `find` set: one dot in the photo is a planet.
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { postHref, skyFor } from '../lib/sky';
+
+interface Props { post: CollectionEntry<'posts'> }
+const { post } = Astro.props;
+const { data } = post;
+const sky = skyFor(post.id);
+const goal = sky?.objects.find((o) => o.n === data.find);
+const others = [...(sky?.stars ?? []), ...(sky?.objects ?? [])].filter((s) => s.n !== data.find).map((s) => ({ n: s.n, x: s.at[0], y: s.at[1] }));
+---
+
+<section class="find" data-ink={data.ink}>
+  <div class="words">
+    <h2 class="big lg">One of these dots is a planet.</h2>
+    <p class="lede" data-say aria-live="polite">Pick the dot you think it is.</p>
+    <div class="row">
+      <button type="button" class="go" data-show>Show me</button>
+      <a class="go quiet" href={postHref(post)}>Read the story</a>
+    </div>
+  </div>
+  <div class="photo" data-find={goal && JSON.stringify({ n: goal.n, x: goal.at[0], y: goal.at[1], fact: data.findFact ?? '', others })}>
+    <Image src={data.afterImage} alt={data.description} widths={[800, 1200, 1520]} sizes="(max-width: 860px) 100vw, 64vw" />
+    {goal && <i class="ring" style={`left:${goal.at[0] * 100}%;top:${goal.at[1] * 100}%`} hidden></i>}
+    <i class="miss" hidden></i>
+  </div>
+</section>
+
+<style>
+  .find { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr); align-items: end; min-height: 100svh; }
+  .words { padding: clamp(3rem, 9vh, 7rem) clamp(1.5rem, 3vw, 3rem) clamp(2rem, 7vh, 5rem) var(--edge); display: grid; gap: 1.6rem; align-content: end; }
+  .words .lede { min-height: 4.4em; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+  .photo { position: relative; aspect-ratio: 4 / 3; margin-top: clamp(3rem, 10vh, 7rem); cursor: crosshair; overflow: hidden; }
+  .photo :global(img) { width: 100%; height: 100%; display: block; }
+  .ring, .miss { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+  .ring { width: 3.4rem; height: 3.4rem; border: 4px solid var(--paper); animation: land 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+  .miss { width: 2.2rem; height: 2.2rem; border: 2px solid var(--cream); opacity: 0.8; }
+  @keyframes land { from { transform: translate(-50%, -50%) scale(5); opacity: 0; } }
+  @media (max-width: 860px) {
+    .find { grid-template-columns: 1fr; min-height: 0; }
+    .photo { order: -1; margin: 0; }
+    .words { padding: 2rem var(--edge) 3.5rem; }
+    .words .lede { min-height: 0; }
+  }
+</style>
+
+<script>
+  for (const photo of document.querySelectorAll<HTMLElement>('[data-find]')) {
+    const goal = JSON.parse(photo.dataset.find!);
+    const part = photo.closest('section')!;
+    const say = part.querySelector<HTMLElement>('[data-say]')!;
+    const ring = photo.querySelector<HTMLElement>('.ring')!;
+    const miss = photo.querySelector<HTMLElement>('.miss')!;
+    let tries = 0;
+    const win = (found: boolean) => {
+      ring.hidden = false;
+      miss.hidden = true;
+      const how = !found ? 'Right there.' : tries === 1 ? 'First try! Seriously?' : `Got it in ${tries} tries.`;
+      say.textContent = `${how} That's ${goal.n}. ${goal.fact}`;
+    };
+    photo.addEventListener('click', (e) => {
+      if (!ring.hidden) return;
+      const r = photo.getBoundingClientRect();
+      const [x, y] = [e.clientX - r.left, e.clientY - r.top];
+      const off = (s: { x: number; y: number }) => Math.hypot(s.x * r.width - x, s.y * r.height - y);
+      tries += 1;
+      if (off(goal) < 24) return win(true);
+      miss.hidden = false;
+      miss.style.left = `${x}px`;
+      miss.style.top = `${y}px`;
+      const near = goal.others.reduce((a: any, b: any) => (off(b) < off(a) ? b : a), goal.others[0]);
+      const warm = off(goal) < r.width * 0.12 ? ' You are close, though.' : '';
+      say.textContent = (near && off(near) < 28 ? `That's ${near.n}. Nice, but not a planet.` : 'Just a star. Keep looking.') + warm;
+    });
+    part.querySelector('[data-show]')!.addEventListener('click', () => win(false));
+  }
+</script>

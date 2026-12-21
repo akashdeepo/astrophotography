@@ -1,46 +1,23 @@
 ---
 import { SITE, NAV } from '../consts';
+import { base } from '../lib/sky';
 
-const base = import.meta.env.BASE_URL;
-const currentPath = Astro.url.pathname;
-
-// Normalize href with base so links work under /astrophotography/.
-const withBase = (href: string) => {
-  if (href === '/') return base;
-  return `${base.replace(/\/$/, '')}${href}`;
-};
-
-const isActive = (href: string) => {
-  const target = withBase(href);
-  if (target === base) return currentPath === base || currentPath === base.slice(0, -1);
-  return currentPath.startsWith(target);
-};
+const here = Astro.url.pathname;
 ---
 
-<header class="border-b border-[var(--color-border)]">
-  <div class="max-w-5xl mx-auto px-6 py-6 flex items-baseline justify-between gap-6 flex-wrap">
-    <a href={base} class="group no-underline">
-      <span class="font-serif text-2xl tracking-tight">{SITE.title}</span>
-      <span class="text-[var(--color-text-dim)] text-sm ml-2 hidden sm:inline">
-        — {SITE.subtitle}
-      </span>
-    </a>
-    <nav class="flex gap-6 text-sm">
-      {
-        NAV.map((item) => (
-          <a
-            href={withBase(item.href)}
-            class:list={[
-              'transition-colors no-underline',
-              isActive(item.href)
-                ? 'text-[var(--color-accent)]'
-                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]',
-            ]}
-          >
-            {item.label}
-          </a>
-        ))
-      }
-    </nav>
-  </div>
+<header>
+  <a href={`${base}/`} class="big name">{SITE.title}</a>
+  <nav aria-label="Main">
+    {NAV.map((item) => <a href={`${base}${item.href}`} aria-current={here.startsWith(`${base}${item.href}`) ? 'page' : undefined}>{item.label}</a>)}
+  </nav>
 </header>
+
+<style>
+  header { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1.3rem var(--edge); }
+  a { text-decoration: none; }
+  .name { font-size: 1.55rem; }
+  nav { display: flex; gap: clamp(1rem, 2.5vw, 2.2rem); font-weight: 650; }
+  nav a { padding: 0.4rem 0; }
+  nav a[aria-current] { text-decoration: underline; }
+  @media (hover: hover) { nav a:hover { text-decoration: underline; } }
+</style>

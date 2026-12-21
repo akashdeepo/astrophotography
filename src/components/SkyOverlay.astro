@@ -1,0 +1,77 @@
+---
+// Constellation lines and names over a photo. Put it inside a positioned box that has the photo's shape.
+// --draw (0-1) draws the lines, --names (0-1) fades the names in. Pointing at a star says when its light left.
+import { lightLeft, readable, type Sky } from '../lib/sky';
+
+interface Props { sky: Sky; taken: Date; names?: number }
+const { sky, taken, names = 10 } = Astro.props;
+const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
+const find = [
+  ...sky.stars.map((s) => ({ n: s.n, x: s.at[0], y: s.at[1], t: s.ly ? `Its light left ${lightLeft(s.ly, taken)}` : 'A star' })),
+  ...sky.objects.map((o) => ({ n: o.n, x: o.at[0], y: o.at[1], t: o.kind === 'planet' ? 'A planet, not a star' : 'A star cluster' })),
+];
+---
+
+<div class="sky" data-sky={JSON.stringify(find)} aria-hidden="true">
+  <svg viewBox="0 0 4000 3000" preserveAspectRatio="none">
+    {sky.lines.map(([a, b, c, d]) => {
+      const [x, y, dx, dy] = [a * 4000, b * 3000, (c - a) * 4000, (d - b) * 3000];
+      const n = Math.hypot(dx, dy);
+      const g = n > 130 ? 32 / n : 0.25;
+      return <line pathLength="1" x1={x + dx * g} y1={y + dy * g} x2={x + dx * (1 - g)} y2={y + dy * (1 - g)} />;
+    })}
+  </svg>
+  {sky.constellations.map((c) => <b style={`left:${pct(c.at[0])};top:${pct(c.at[1])}`}>{c.n}</b>)}
+  {readable(sky, names).map((s) => (
+    <span class:list={[s.at[0] > 0.86 && 'flip']} style={`left:${pct(s.at[0])};top:${pct(s.at[1])}`}>{s.n}</span>
+  ))}
+  {sky.objects.map((o) => <span class:list={['obj', o.kind]} style={`left:${pct(o.at[0])};top:${pct(o.at[1])}`}><i></i>{o.n}</span>)}
+  <p class="found" hidden><i></i><strong></strong><em></em></p>
+</div>
+
+<style>
+  .sky { position: absolute; inset: 0; color: var(--cream); font-size: clamp(0.68rem, 1vw, 0.9rem); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  line { stroke: var(--orange); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--draw, 1)); }
+  span, b { position: absolute; opacity: var(--names, 1); white-space: nowrap; pointer-events: none; }
+  span { padding: 0.5em 0 0 0.7em; }
+  .flip { transform: translateX(-100%); padding: 0.5em 0.7em 0 0; }
+  b { font: 400 clamp(1rem, 2.1vw, 2rem) / 1 var(--display); color: var(--orange); transform: translate(-50%, -50%); }
+  .obj { padding: 0; transform: translateY(-50%); }
+  .obj i { display: inline-block; vertical-align: middle; width: 2.6em; height: 2.6em; margin: 0 0.4em 0 -1.3em; border: 2px solid var(--cream); border-radius: 50%; }
+  .planet { color: #ffd76e; font-weight: 700; }
+  .planet i { width: 1.8em; height: 1.8em; margin-left: -0.9em; border-color: #ffd76e; }
+  .found { position: absolute; z-index: 2; pointer-events: none; line-height: 1.2; transform: translate(1.6rem, -50%); padding: 0.55rem 0.8rem; background: var(--cream); color: var(--night); font-size: 0.88rem; white-space: nowrap; border-radius: 4px; }
+  .found.left { transform: translate(calc(-100% - 1.6rem), -50%); }
+  .found strong { display: block; font: 400 1.15rem/1.1 var(--display); }
+  .found i { position: absolute; left: -1.6rem; top: 50%; width: 1.7rem; height: 1.7rem; margin: -0.85rem 0 0 -0.85rem; border: 2px solid var(--cream); border-radius: 50%; }
+  .found.left i { left: calc(100% + 1.6rem); }
+  @media (max-width: 700px) { span:not(.obj) { display: none; } line { stroke-width: 9; } }
+</style>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-sky]')) {
+    const stars: { n: string; x: number; y: number; t: string }[] = JSON.parse(box.dataset.sky ?? '[]');
+    const card = box.querySelector<HTMLElement>('.found')!;
+    const look = (e: PointerEvent) => {
+      const r = box.getBoundingClientRect();
+      let best: (typeof stars)[number] | null = null;
+      let far = e.pointerType === 'touch' ? 60 : 44;
+      for (const s of stars) {
+        const d = Math.hypot(r.left + s.x * r.width - e.clientX, r.top + s.y * r.height - e.clientY);
+        if (d < far) [best, far] = [s, d];
+      }
+      card.hidden = !best;
+      if (!best) return;
+      card.style.left = `${best.x * 100}%`;
+      card.style.top = `${best.y * 100}%`;
+      card.classList.toggle('left', r.left + best.x * r.width > innerWidth - 300);
+      card.querySelector('strong')!.textContent = best.n;
+      card.querySelector('em')!.textContent = best.t;
+    };
+    const area = box.parentElement!;
+    area.addEventListener('pointermove', look);
+    area.addEventListener('pointerdown', look);
+    area.addEventListener('pointerleave', () => { card.hidden = true; });
+  }
+</script>

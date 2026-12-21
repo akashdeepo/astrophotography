@@ -19,9 +19,9 @@ const { stages } = Astro.props;
           widths={[400, 800]}
           sizes="(max-width: 768px) 50vw, 300px"
           loading="lazy"
-          class="w-full aspect-[4/3] object-cover border border-[var(--color-border)]"
+          class="w-full h-auto"
         />
-        <figcaption class="mt-2 text-xs font-mono text-[var(--color-text-dim)]">
+        <figcaption class="mt-2">
           {s.caption}
         </figcaption>
       </figure>

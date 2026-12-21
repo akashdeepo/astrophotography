@@ -1,20 +1,25 @@
 ---
+import '@fontsource/caprasimo/400.css';
+import '@fontsource-variable/schibsted-grotesk';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  color: string;
 }
 
-const { title, description, ogImage } = Astro.props;
+const { title, description, ogImage, color } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const og = ogImage ?? new URL(`${import.meta.env.BASE_URL}og-default.jpg`, Astro.site).href;
+// Social sites need a full address, not a path.
+const og = new URL(ogImage ?? `${import.meta.env.BASE_URL}og-default.jpg`, Astro.site).href;
 ---
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="generator" content={Astro.generator} />
+<meta name="theme-color" content={color} />
 <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
 <link rel="sitemap" href={`${import.meta.env.BASE_URL}sitemap-index.xml`} />
 <link rel="canonical" href={canonical} />
@@ -28,3 +33,4 @@ const og = ogImage ?? new URL(`${import.meta.env.BASE_URL}og-default.jpg`, Astro
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={og} />
 <meta name="twitter:card" content="summary_large_image" />
+<script is:inline>document.documentElement.classList.add('js');</script>
