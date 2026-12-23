@@ -30,9 +30,9 @@ const lines = allsky.lines.map((run) => {
   {patches.map((p) => (
     <a href={p.href} aria-label={p.title} data-ink={p.ink}>
       <path d={p.d} class="patch" />
-      <text x={p.mid[0]} y={p.mid[1]}>{p.short}</text>
     </a>
   ))}
+  {patches.map((p) => <text x={p.mid[0]} y={p.mid[1]} data-ink={p.ink}>{p.short}</text>)}
 </svg>
 </div>
 
@@ -42,8 +42,9 @@ const lines = allsky.lines.map((run) => {
   .lines { fill: none; stroke: currentColor; stroke-opacity: 0.22; stroke-width: 0.7; }
   circle { fill: currentColor; }
   .patch { fill: var(--paper); fill-opacity: 0.9; stroke: var(--paper); stroke-width: 2; stroke-linejoin: round; transition: fill-opacity 0.16s ease-out; }
-  text { fill: var(--ink); font: 400 17px var(--display); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+  text { fill: var(--ink); stroke: var(--paper); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; font: 400 17px var(--display); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
   @media (hover: hover) { a:hover .patch { fill-opacity: 1; } }
+  /* text above is drawn after every patch, so overlapping photos never hide a label */
   a:focus-visible { outline: none; }
   a:focus-visible .patch { stroke: var(--cream); stroke-width: 5; }
   @media (max-width: 700px) {
