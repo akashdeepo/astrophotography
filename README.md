@@ -39,7 +39,7 @@ Every post is one folder. Drop the folder, drop the images, write the markdown, 
 | `tags` | yes | Array; must be from the closed list in [src/consts.ts](src/consts.ts) |
 | `beforeImage` / `afterImage` | yes | Relative path like `"./before.jpg"` |
 | `thumbnail` | no | Falls back to `afterImage` |
-| `ink` | no | Page color: `orange`, `yellow`, `lilac`, `blue` or `night`. Pick the one opposite the photo's main color |
+| `ink` | no | Page color: `orange`, `yellow`, `lilac`, `tomato`, `blue` or `night`. Pick the one opposite the photo's main color |
 | `story` | no | Scroll story: array of `{image, text, labels}`, same-sized pictures from original to finished |
 | `find` / `findFact` | no | Name of a planet in `sky.json`; turns the homepage entry into a search game |
 | `mapLabel` | no | Short name on the sky map |

@@ -11,6 +11,12 @@ const patches = published(await getCollection('posts')).flatMap((p) => {
   const mid = [0, 1].map((i) => pts.reduce((s, q) => s + q[i], 0) / pts.length);
   return [{ title: p.data.title, short: p.data.mapLabel ?? p.data.target, href: postHref(p), ink: p.data.ink, d: `M${pts.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L')}Z`, mid }];
 });
+// Labels that would sit on top of each other step down until they are clear.
+const placed: number[][] = [];
+for (const p of patches) {
+  while (placed.some(([x, y]) => Math.abs(x - p.mid[0]) < 90 && Math.abs(y - p.mid[1]) < 22)) p.mid[1] += 22;
+  placed.push(p.mid);
+}
 const lines = allsky.lines.map((run) => {
   let last: number[] | null = null;
   return run.map(([ra, dec]) => {

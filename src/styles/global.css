@@ -6,6 +6,7 @@
 [data-ink="orange"] { --paper: #ff7a2f; --ink: #0d1238; }
 [data-ink="yellow"] { --paper: #ffc53d; --ink: #25104f; }
 [data-ink="lilac"] { --paper: #b7a4ff; --ink: #25104f; }
+[data-ink="tomato"] { --paper: #ff5640; --ink: #0d1238; }
 [data-ink="blue"] { --paper: #2440e0; --ink: #ffefd9; }
 [data-ink="night"] { --paper: #0d1238; --ink: #ffe9cf; }
 
@@ -52,7 +53,7 @@ a { text-underline-offset: 0.18em; text-decoration-thickness: 2px; }
 .prose ul { list-style: disc; padding-left: 1.2em; }
 .prose ol { list-style: decimal; padding-left: 1.2em; }
 .prose li + li { margin-top: 0.4em; }
-.prose img { display: block; width: min(100vw - 2 * var(--edge), 62rem); max-width: none; margin-block: 2.5rem; }
+.prose img { display: block; width: 100%; height: auto; margin-block: 2.5rem; }  /* stays in the text column, clear of the info beside it */
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
