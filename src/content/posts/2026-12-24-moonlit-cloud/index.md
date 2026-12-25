@@ -37,8 +37,8 @@ seen through moonlit cloud this time.
 
 A few minutes later I turned the phone to the hill across the road, where the
 lights on top and the street lamps glowing through the trees made the other good
-picture of the night. The bright dot above the hill is a star or a planet, but
-with only one dot I can't tell which.
+picture of the night. The bright dot above the hill isn't a star, though: it's
+a reflection of a street lamp inside the lens.
 
 **What's real and what isn't:** every star and every wisp of cloud was in the
 photo. The star colors come from the RAW file. The deep blue and the soft glow
